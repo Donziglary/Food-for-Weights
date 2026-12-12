@@ -16,11 +16,26 @@ strategies, and transfer learning techniques.
 
 ## Experimental Roadmap
 
-Coming soon.
+| ID | Architecture | Main Concept | Status |
+|---|---|---|---|
+| 01 | TinyVGG | Custom CNN / Baseline | Baseline done |
+| 02 | VGG16 | Deep CNN | Planned |
+| 03 | AlexNet | Classical CNN | Planned |
+| 04 | ResNet18 | Residual Connections | Planned |
+| 05 | ResNet50 | Deep Residual Network | Planned |
+| 06 | DenseNet121 | Dense Connections | Planned |
+| 07 | MobileNetV3-Large | Lightweight CNN | Planned |
+| 08 | EfficientNet-B0 | Compound Scaling | Planned |
+| 09 | ConvNeXt-Tiny | Modern CNN | Planned |
+| 10 | ViT-B/16 | Vision Transformer | Planned |
 
 ## Results
 
-Coming soon.
+> Development-subset results (30% of the official train split used for training). Not comparable with full-data runs.
+
+| Model | Experiment | Test Top-1 | Test Top-5 | Test Macro F1 |
+|---|---|---|---|---|
+| TinyVGG | Baseline | 34.06% | 62.92% | 0.3356 |
 
 ## Tech Stack
 
