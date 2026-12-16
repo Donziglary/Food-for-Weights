@@ -22,7 +22,7 @@ from a real run.
 | ID | Architecture | Main Concept | Status |
 |---|---|---|---|
 | 01 | TinyVGG | Custom CNN / Baseline | Baseline done |
-| 02 | VGG16-BN | Deep CNN / Transfer Learning | Baseline done, augmentation planned |
+| 02 | VGG16-BN | Deep CNN / Transfer Learning | Baseline and augmentation done, fine-tuning planned |
 | 03 | AlexNet | Classical CNN | Planned |
 | 04 | ResNet18 | Residual Connections | Planned |
 | 05 | ResNet50 | Deep Residual Network | Planned |
@@ -38,7 +38,8 @@ from a real run.
 |---|---|---|---|
 | v0.1.0 | [`01_tiny_vgg/v0.1.0_baseline`](notebooks/01_tiny_vgg/v0.1.0_baseline.ipynb) | TinyVGG trained from scratch | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Donziglary/Food-for-Weights/blob/main/notebooks/01_tiny_vgg/v0.1.0_baseline.ipynb) |
 | v0.2.0 | [`02_vgg16/v0.2.0_baseline`](notebooks/02_vgg16/v0.2.0_baseline.ipynb) | VGG16-BN, frozen ImageNet backbone, new linear head | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Donziglary/Food-for-Weights/blob/main/notebooks/02_vgg16/v0.2.0_baseline.ipynb) |
-| v0.2.1 | Planned | VGG16-BN with data augmentation | - |
+| v0.2.1 | [`02_vgg16/v0.2.1_augmentation`](notebooks/02_vgg16/v0.2.1_augmentation.ipynb) | VGG16-BN + data augmentation | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Donziglary/Food-for-Weights/blob/main/notebooks/02_vgg16/v0.2.1_augmentation.ipynb) |
+| v0.2.2 | Planned | VGG16-BN with additional unfrozen layers | - |
 
 ## Results
 
@@ -49,16 +50,29 @@ from a real run.
 |---|---|---|---|---|---|---|
 | TinyVGG | v0.1.0 | Scratch | 1.20M / 1.20M | 34.06% | 62.92% | 0.3356 |
 | VGG16-BN | v0.2.0 | ImageNet (frozen backbone) | 0.41M / 134.68M | 57.75% | 83.31% | 0.5701 |
+| VGG16-BN + augmentation | v0.2.1 | ImageNet (frozen backbone) | 0.41M / 134.68M | 57.61% | 83.43% | 0.5718 |
 
 Full metrics are in [`results/model_comparison.csv`](results/model_comparison.csv).
+
+### Training curves (VGG16-BN)
+
+| v0.2.0 baseline | v0.2.1 augmentation |
+|---|---|
+| ![VGG16-BN baseline curves](assets/figures/vgg16_bn_baseline_curves.png) | ![VGG16-BN augmentation curves](assets/figures/vgg16_bn_augmentation_curves.png) |
 
 **Findings so far**
 
 - VGG16-BN with a frozen ImageNet backbone improves test Top-1 accuracy by
   23.69 percentage points over the scratch-trained TinyVGG, while training
-  fewer parameters (0.41M vs 1.20M).
-- The two models differ in both architecture and initialization, so the gain
-  cannot be attributed to depth or width alone.
+  fewer parameters (0.41M vs 1.20M). The two models differ in both architecture
+  and initialization, so the gain cannot be attributed to depth or width alone.
+- Data augmentation (v0.2.1) produced no measurable change in accuracy: test Top-1
+  was 57.61% against 57.75%, well within the sampling noise of the test set.
+  It did stop the validation loss from rising, but both runs plateau at about
+  53-54% validation accuracy, and training took 60.8 instead of 37.3 minutes.
+- Hypothesis, not yet tested: with a frozen backbone and a single trained
+  linear layer, accuracy is limited by the frozen features rather than by
+  overfitting. v0.2.2 tests this by unfreezing additional layers.
 
 ## Experimental Protocol
 
@@ -68,12 +82,19 @@ Full metrics are in [`results/model_comparison.csv`](results/model_comparison.cs
 - **Split:** fixed by seed 42 in [`src/data.py`](src/data.py); indices are saved in
   [`results/split_indices.npz`](results/split_indices.npz).
 - **Preprocessing:** resize to 256, center crop to 224, ImageNet normalization.
-  No augmentation unless it is the experimental variable.
+  Validation and test images always use this deterministic pipeline.
+  Augmentation is applied to training images only, and only when it is the
+  experimental variable.
+- **Augmentation recipe (v0.2.1):** RandomResizedCrop (scale 0.75-1.0, ratio
+  0.85-1.15), horizontal flip (p=0.5), TrivialAugmentWide, RandomErasing (p=0.15).
 - **Training:** AdamW (learning rate 1e-3, weight decay 1e-4), batch size 64,
   up to 20 epochs, early stopping on validation Top-1 (patience 5),
   mixed precision (fp16). The best checkpoint is selected on validation accuracy.
 - **Metrics:** Top-1, Top-5, macro F1, parameters (trainable / total),
   training time, peak GPU memory.
+- **Reading the results:** every run uses a single seed. Differences below about
+  1 percentage point (sampling noise is roughly +/-1.1 on validation and +/-0.6
+  on test at 95% confidence) are not treated as improvements.
 - **Fair comparison:** pretrained and scratch-trained models are reported
   separately and their initialization is stated in every results table.
 - **Tracking:** TensorBoard (from v0.2.0).
