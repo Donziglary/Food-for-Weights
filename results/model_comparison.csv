@@ -1,3 +1,4 @@
 model,version,experiment,technique,init,data_regime,seed,parameters,trainable_parameters,epochs_run,best_epoch,val_accuracy,test_accuracy,test_top5_accuracy,test_macro_f1,training_time_min,peak_gpu_memory_gb
 TinyVGG,v0.1.0,baseline,none,scratch,dev_subset_30pct,42,1198213,1198213,,14,0.3171,0.3406,0.6292,0.3356,,
 VGG16-BN,v0.2.0,baseline,frozen_backbone_head_only,imagenet,dev_subset_30pct,42,134682789,413797,18,13,0.5365,0.5775,0.8331,0.5701,37.3,7.71
+VGG16-BN,v0.2.1,augmentation,frozen_backbone_head_only+augmentation,imagenet,dev_subset_30pct,42,134682789,413797,20,18,0.536,0.5761,0.8343,0.5718,60.8,3.93
