@@ -3,3 +3,4 @@ TinyVGG,v0.1.0,baseline,none,scratch,dev_subset_30pct,42,1198213,1198213,,14,0.3
 VGG16-BN,v0.2.0,baseline,frozen_backbone_head_only,imagenet,dev_subset_30pct,42,134682789,413797,18,13,0.5365,0.5775,0.8331,0.5701,37.3,7.71
 VGG16-BN,v0.2.1,augmentation,frozen_backbone_head_only+augmentation,imagenet,dev_subset_30pct,42,134682789,413797,20,18,0.536,0.5761,0.8343,0.5718,60.8,3.93
 VGG16-BN,v0.2.3,finetune,finetune_last_conv+augmentation,imagenet,dev_subset_30pct,42,134682789,2774629,20,20,0.647,0.6986,0.9078,0.6955,56.5,8.13
+AlexNet,v0.3.0,augmentation,frozen_backbone_head_only+augmentation,imagenet,dev_subset_30pct,42,57417637,413797,10,6,0.3926,0.4206,0.6986,0.4146,25.9,1.13
